@@ -5,12 +5,19 @@ doctor's dashboard or population-health analytics pipeline could use.
 """
 import os
 import json
-from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
 
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "granite4:3b")
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+load_dotenv()
 
-llm = ChatOllama(model=OLLAMA_MODEL, base_url=OLLAMA_BASE_URL, temperature=0)
+llm = ChatOpenAI(
+        api_key= os.getenv("OPENROUTER_API_KEY")    ,
+        base_url="https://openrouter.ai/api/v1",
+        model=os.getenv("MODEL"),
+        temperature=0.0,
+    )
+
+
 
 SCHEMA_PROMPT = """You are a clinical documentation assistant. Convert the raw consultation
 note below into structured JSON with exactly these fields:

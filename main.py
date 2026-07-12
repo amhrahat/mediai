@@ -1,10 +1,3 @@
-"""
-Shukhee AI Demo — FastAPI wrapper
-Three endpoints:
-  POST /risk-score        -> XGBoost chronic-disease risk stratification
-  POST /triage             -> LangGraph urgency classification + specialty routing
-  POST /structure-note      -> LLM-based clinical note structuring
-"""
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -18,12 +11,6 @@ from note_structurer import structure_note
 
 app = FastAPI(title="Shukhee AI Demo", version="0.1.0")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "risk_model.joblib")
 _bundle = joblib.load(MODEL_PATH)
@@ -87,7 +74,7 @@ def structure(payload: NoteInput):
     try:
         return structure_note(payload.note)
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Note structurer error (is Ollama running?): {e}")
+        raise HTTPException(status_code=502, detail=f"Note structurer error: {e}")
 
 
 @app.get("/health")

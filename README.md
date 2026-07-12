@@ -17,18 +17,38 @@ All three are wrapped in one FastAPI app with a single-page live demo UI.
 
 ## Before the interview — run this once
 
+This project uses [`uv`](https://docs.astral.sh/uv/) for dependency
+management. Dependencies are declared in `pyproject.toml`; `uv sync`
+installs them into a local `.venv` and `uv run` runs commands in that venv.
+
 ```bash
 cd shukhee_demo
-pip install -r requirements.txt --break-system-packages   # or use a venv
+
+# Install uv once (skip if already installed)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Create the venv and install all dependencies (fastapi, xgboost,
+# scikit-learn, langgraph, langchain-ollama, ollama, joblib, …)
+uv sync
 
 # Make sure Ollama is running with a small instruct model pulled, e.g.:
 ollama pull granite4:3b
 # (or set OLLAMA_MODEL env var to whatever model you already have, e.g. llama3.2:3b)
 
 # Train the risk model (takes a few seconds, only needs to run once)
-python3 train_risk_model.py
+uv run python train_risk_model.py
 
 # Start the app
+uv run uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+### Without uv (plain pip)
+
+```bash
+cd shukhee_demo
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python3 train_risk_model.py
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 

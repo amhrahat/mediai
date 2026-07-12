@@ -8,10 +8,13 @@ import os
 import json
 from typing import TypedDict, Optional
 from langgraph.graph import StateGraph, END
-from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
 
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "granite4:3b")
-OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+load_dotenv()
+
+
+
 
 SPECIALTIES = [
     "General Medicine", "Dermatology", "Gastroenterology", "Cardiology",
@@ -19,8 +22,12 @@ SPECIALTIES = [
     "Respiratory Medicine", "Emergency / Immediate Care",
 ]
 
-llm = ChatOllama(model=OLLAMA_MODEL, base_url=OLLAMA_BASE_URL, temperature=0)
-
+llm = ChatOpenAI(
+        api_key= os.getenv("OPENROUTER_API_KEY")    ,
+        base_url="https://openrouter.ai/api/v1",
+        model=os.getenv("MODEL"),
+        temperature=0.0,
+    )
 
 class TriageState(TypedDict):
     complaint: str
