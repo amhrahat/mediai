@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shukhee AI Demo</title>
+<style>
+  :root {
+    --primary: #0d7a5f;
+    --primary-dark: #085443;
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --text: #1e2b27;
+    --muted: #6b7a76;
+    --border: #dfe8e5;
+    --low: #2e9e5b;
+    --moderate: #d99b1a;
+    --high: #d64545;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 24px 32px;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; opacity: 0.85; font-size: 14px; }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 32px 60px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  @media (min-width: 900px) {
+    main { grid-template-columns: 1fr 1fr; }
+    .full-width { grid-column: 1 / -1; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+  }
+  .card .subtitle {
+    margin: 0 0 16px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  input[type=number], textarea, input[type=text] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .checkbox-row { display: flex; gap: 18px; margin-top: 8px; }
+  .checkbox-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--text); }
+  button {
+    margin-top: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--primary-dark); }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .result {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #f8faf9;
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    display: none;
+  }
+  .result.show { display: block; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: white;
+  }
+  .badge.low, .badge.routine { background: var(--low); }
+  .badge.moderate, .badge.urgent { background: var(--moderate); }
+  .badge.high, .badge.emergency { background: var(--high); }
+  .kv { margin: 6px 0; }
+  .kv b { color: var(--text); }
+  .error { color: var(--high); font-size: 13px; }
+  ul.tags { list-style: none; padding: 0; margin: 6px 0; }
+  ul.tags li {
+    display: inline-block;
+    background: #e7f2ee;
+    color: var(--primary-dark);
+    padding: 3px 9px;
+    border-radius: 5px;
+    margin: 2px 4px 2px 0;
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Shukhee AI — Capability Demo</h1>
+  <p>Risk stratification · AI triage &amp; specialty routing · Clinical note structuring</p>
+</header>
+
+<main>
+
+  <!-- RISK STRATIFICATION -->
+  <div class="card">
+    <h2>1. Chronic Disease Risk Stratification</h2>
+    <p class="subtitle">XGBoost model · trained on patient vitals (demo uses synthetic training data)</p>
+
+    <label>Age</label>
+    <input type="number" id="r-age" value="52">
+    <label>BMI</label>
+    <input type="number" id="r-bmi" value="29">
+    <label>Systolic BP</label>
+    <input type="number" id="r-sbp" value="148">
+    <label>Diastolic BP</label>
+    <input type="number" id="r-dbp" value="94">
+    <label>Fasting Glucose (mg/dL)</label>
+    <input type="number" id="r-glucose" value="140">
+    <div class="checkbox-row">
+      <label><input type="checkbox" id="r-smoker"> Smoker</label>
+      <label><input type="checkbox" id="r-family" checked> Family history</label>
+    </div>
+    <label>Physical activity score (0-10)</label>
+    <input type="number" id="r-activity" value="3">
+
+    <button onclick="runRisk()">Run Risk Score</button>
+    <div class="result" id="r-result"></div>
+  </div>
+
+  <!-- TRIAGE -->
+  <div class="card">
+    <h2>2. AI Triage &amp; Specialty Routing</h2>
+    <p class="subtitle">LangGraph agent · classifies urgency, then routes to specialty</p>
+
+    <label>Patient complaint (free text)</label>
+    <textarea id="t-complaint">I've had a burning sensation while urinating and mild fever for two days.</textarea>
+
+    <button onclick="runTriage()">Run Triage</button>
+    <div class="result" id="t-result"></div>
+  </div>
+
+  <!-- NOTE STRUCTURING -->
+  <div class="card full-width">
+    <h2>3. Clinical Note Structuring</h2>
+    <p class="subtitle">Converts a raw teleconsultation note into structured fields for dashboards / analytics</p>
+
+    <label>Raw consultation note</label>
+    <textarea id="n-note" style="min-height: 70px;">Patient presents with itchy red rash on both forearms, present for about a week, worse at night. No fever. Prescribed hydrocortisone cream 1% twice daily and an oral antihistamine. Advised to return if not improved in 10 days.</textarea>
+
+    <button onclick="runNote()">Structure Note</button>
+    <div class="result" id="n-result"></div>
+  </div>
+
+</main>
+
+<script>
+const BASE = window.location.origin;
+
+function urgencyClass(v) {
+  return (v || "").toLowerCase();
+}
+
+async function runRisk() {
+  const el = document.getElementById("r-result");
+  el.className = "result show";
+  el.innerHTML = "Running...";
+  const body = {
+    age: parseFloat(document.getElementById("r-age").value),
+    bmi: parseFloat(document.getElementById("r-bmi").value),
+    systolic_bp: parseFloat(document.getElementById("r-sbp").value),
+    diastolic_bp: parseFloat(document.getElementById("r-dbp").value),
+    glucose: parseFloat(document.getElementById("r-glucose").value),
+    smoker: document.getElementById("r-smoker").checked,
+    family_history: document.getElementById("r-family").checked,
+    physical_activity_score: parseFloat(document.getElementById("r-activity").value),
+  };
+  try {
+    const res = await fetch(BASE + "/risk-score", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    const cls = urgencyClass(data.risk_category);
+    el.innerHTML = `
+      <div class="kv"><b>Risk category:</b> <span class="badge ${cls}">${data.risk_category}</span></div>
+      <div class="kv"><b>Confidence:</b> ${(data.confidence*100).toFixed(1)}%</div>
+      <div class="kv"><b>Full distribution:</b> ${Object.entries(data.probabilities).map(([k,v]) => `${k}: ${(v*100).toFixed(1)}%`).join(" · ")}</div>
+    `;
+  } catch (e) {
+    el.innerHTML = `<div class="error">Error: ${e.message}</div>`;
+  }
+}
+
+async function runTriage() {
+  const el = document.getElementById("t-result");
+  el.className = "result show";
+  el.innerHTML = "Running agent...";
+  try {
+    const res = await fetch(BASE + "/triage", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ complaint: document.getElementById("t-complaint").value })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    const cls = urgencyClass(data.urgency);
+    el.innerHTML = `
+      <div class="kv"><b>Urgency:</b> <span class="badge ${cls}">${data.urgency}</span> — ${data.urgency_reason}</div>
+      <div class="kv"><b>Routed to:</b> ${data.specialty}</div>
+      <div class="kv" style="color:var(--muted)">${data.specialty_reason}</div>
+    `;
+  } catch (e) {
+    el.innerHTML = `<div class="error">Error: ${e.message}<br><small>Make sure Ollama is running locally.</small></div>`;
+  }
+}
+
+async function runNote() {
+  const el = document.getElementById("n-result");
+  el.className = "result show";
+  el.innerHTML = "Structuring note...";
+  try {
+    const res = await fetch(BASE + "/structure-note", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ note: document.getElementById("n-note").value })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    el.innerHTML = `
+      <div class="kv"><b>Symptoms:</b></div>
+      <ul class="tags">${(data.symptoms||[]).map(s => `<li>${s}</li>`).join("")}</ul>
+      <div class="kv"><b>Possible diagnosis:</b> ${data.possible_diagnosis}</div>
+      <div class="kv"><b>Medications prescribed:</b></div>
+      <ul class="tags">${(data.medications_prescribed||[]).map(m => `<li>${m}</li>`).join("") || "<li>none</li>"}</ul>
+      <div class="kv"><b>Follow-up needed:</b> ${data.follow_up_needed} (${data.follow_up_timeframe})</div>
+      <div class="kv"><b>Urgency flag:</b> <span class="badge ${urgencyClass(data.urgency_flag)}">${data.urgency_flag}</span></div>
+    `;
+  } catch (e) {
+    el.innerHTML = `<div class="error">Error: ${e.message}<br><small>Make sure Ollama is running locally.</small></div>`;
+  }
+}
+</script>
+
+</body>
+</html>
