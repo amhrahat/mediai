@@ -1,4 +1,4 @@
-# Shukhee AI Demo
+# MediAI
 
 A small working demo built for the Shukhee CEO interview, showing three AI
 capabilities mapped directly to Shukhee's actual use cases:
