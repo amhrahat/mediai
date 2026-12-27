@@ -1,6 +1,6 @@
 """
 Risk Stratification Model — trained on synthetic patient data
-Modeled on Shukhee's actual top consultation categories: hypertension, diabetes,
+Covers common consultation categories: hypertension, diabetes,
 chronic disease risk. In production this would train on real (anonymized) EMR/
 consultation records instead of synthetic data.
 """

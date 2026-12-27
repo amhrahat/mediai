@@ -9,7 +9,7 @@ import os
 from triage_agent import run_triage
 from note_structurer import structure_note
 
-app = FastAPI(title="Shukhee AI Demo", version="0.1.0")
+app = FastAPI(title="MediAI", version="0.1.0")
 
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "risk_model.joblib")

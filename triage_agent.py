@@ -1,7 +1,7 @@
 """
 AI Triage Agent — LangGraph state machine
 Classifies a patient's free-text complaint by urgency, then routes to the
-right specialty. Specialty list mirrors Shukhee's actual top consultation
+right specialty. The specialty list covers common telehealth consultation
 categories (dermatology, GI, sexual health, chronic disease, mental health).
 """
 import os

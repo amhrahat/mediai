@@ -1,16 +1,14 @@
 # MediAI
 
-A small working demo built for the Shukhee CEO interview, showing three AI
-capabilities mapped directly to Shukhee's actual use cases:
+A small working demo of three AI tools for a telehealth service:
 
 1. **Risk stratification** (`main.py:46` → XGBoost) — flags patients as
    Low / Moderate / High risk for chronic disease (hypertension, diabetes)
    based on vitals. Pure on-device inference, no LLM dependency.
 2. **AI triage agent** (`triage_agent.py` → LangGraph + LLM via OpenRouter) —
    classifies a patient's free-text complaint by urgency
-   (Emergency / Urgent / Routine) and routes it to the right specialty,
-   mirroring Shukhee's top consultation categories (dermatology, GI,
-   sexual health, chronic disease, mental health, etc.).
+   (Emergency / Urgent / Routine) and routes it to the right specialty
+   (dermatology, GI, sexual health, chronic disease, mental health, etc.).
 3. **Clinical note structuring** (`note_structurer.py` → LLM via OpenRouter)
    — turns a raw teleconsultation note into structured JSON
    (symptoms, diagnosis, meds, follow-up) usable by a dashboard or
@@ -33,7 +31,7 @@ All three are wrapped in one FastAPI app with a single-page live demo UI
 ## Project layout
 
 ```
-shukhee_demo/
+mediai/
 ├── main.py              # FastAPI app: /risk-score, /triage, /structure-note
 ├── triage_agent.py      # LangGraph triage + specialty routing
 ├── note_structurer.py   # LLM-based clinical note → JSON
@@ -54,7 +52,7 @@ management. `uv sync` creates a local `.venv` and installs everything from
 `pyproject.toml`; `uv run …` runs commands inside that venv.
 
 ```bash
-cd shukhee_demo
+cd mediai
 
 # 1. Install uv once (skip if you already have it)
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -81,7 +79,7 @@ Open **http://localhost:8000** — that's the live demo page.
 ### Without uv (plain pip)
 
 ```bash
-cd shukhee_demo
+cd mediai
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env  # then edit OPENROUTER_API_KEY
@@ -157,16 +155,5 @@ realistic clinical relationships (age, BMI, BP, glucose, smoking, family
 history, activity level → risk), fits an XGBoost classifier on them, and
 saves it to `risk_model.joblib` for the API to load at startup.
 
-In production this would train on de-identified Shukhee consultation/EMR
-data instead — worth saying explicitly in the interview so it's clear
-you know the difference between a demo model and a production one.
-
-## During the interview
-
-- Open the page in a browser tab beforehand and leave it loaded.
-- Hit all three demos once *before* the interview to warm up the
-  OpenRouter call (first inference is usually slower).
-- If OpenRouter is slow or unavailable live, the risk-score demo
-  (endpoint 1) has no LLM dependency and always works instantly — lead
-  with that one if anything looks shaky, then do triage and note
-  structuring.
+A production version would have to train on de-identified consultation or
+EMR data instead.
